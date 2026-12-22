@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <title>Çalışma yardımcısı denemesi</title>
-<meta name="claude:search" content="Enzimlere Giriş slaytları ve 20 biyokimya sorusu üzerinde çalışan bir çalışma yardımcısı denemesi. Soruyu çöz, şıklara emin değilim ya da ele işareti koy, anlamadığında yapay zekâya o sorunun ya da slaytın mantığını anlattır. Solda soru ya da slayt, sağda yardımcı paneli olan sade bir ders ekranı.">
+<meta name="claude:search" content="Enzimlere Giriş slaytları ve 20 biyokimya sorusu üzerinde çalışan bir çalışma yardımcısı denemesi. Soruyu çöz, şıklara emin değilim ya da ele işareti koy, işaretlerine göre hazır anlatım anında açılsın. Solda soru ya da slayt, sağda yardımcı paneli olan sade bir ders ekranı.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap">
 <style>
@@ -25,7 +25,7 @@ header p{margin:0;font-size:14px;color:#b4bdd8;flex:1 1 200px}
 .seg button{border:0;background:none;color:#cfd6ec;min-height:44px;padding:0 18px;border-radius:8px;font-weight:600}
 .seg [aria-pressed=true]{background:#e9ecf7;color:#121a33}
 </style>
-<header><div><h1>Çalışma yardımcısı</h1><p>Enzimlere Giriş, Pınar Eker. Ayrı deneme, MedLock'a bağlı değil.</p>
+<header><div><h1>Çalışma yardımcısı</h1><p>Enzimlere Giriş, Pınar Eker. Ayrı deneme 0.2, MedLock'a bağlı değil.</p>
 <div class="seg"><button id="tabS" aria-pressed="true">Sorular</button><button id="tabL" aria-pressed="false">Slaytlar</button></div></div></header>
 
 <style>
@@ -49,25 +49,25 @@ main{max-width:1240px;margin:auto;padding:16px;display:grid;gap:16px;grid-templa
 .sl{border:0;background:var(--acs);color:var(--ac);border-radius:7px;padding:3px 8px;font-weight:600;font-size:14px;min-height:28px}
 .kap{overflow:auto;border-radius:10px;border:1px solid var(--line);background:#fff}.kap img{display:block;width:100%;aspect-ratio:1100/619}.kap.z img{width:200%;max-width:none}
 #git{width:76px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--sf2);text-align:center;font-size:16px}
-.day{list-style:none;margin:12px 0 0;padding:0}.day li{padding:8px 12px;border-radius:9px;margin-bottom:6px;font-size:15px}.day .h{background:var(--fls)}.day .c{background:var(--acs)}.day .y{background:var(--sf2);color:var(--mut)}
 </style>
 <main><section class="card" id="sol">
 <div id="vS"><div class="dots" id="dots"></div><div id="soru"><p class="konu">Sorular yükleniyor…</p></div></div>
 <div id="vL" hidden><button class="b" id="don" style="margin-bottom:12px" hidden>Soruya dön</button>
 <div class="row" style="margin:0 0 12px"><button class="b" id="onc">Önceki</button><label><span class="konu">Slayt</span> <input id="git" inputmode="numeric" autocomplete="off" aria-label="Slayt numarası"></label><span class="konu" style="margin:0">/ 119</span><button class="b" id="son">Sonraki</button><span class="sp"></span><button class="b" id="yak" aria-pressed="false">Büyüt</button></div>
-<div class="kap" id="kap"><img id="img" alt=""></div><ul class="day" id="day"></ul></div>
+<div class="kap" id="kap"><img id="img" alt=""></div></div>
 </section>
 
 <style>
 .yard h2{font:700 20px/1.2 "IBM Plex Sans Condensed",sans-serif;margin:0 0 4px}.yard .alt{color:var(--mut);font-size:14px;margin:0 0 12px}
-.msg{margin:0 0 12px;overflow-wrap:anywhere}.msg.ben{background:var(--acs);padding:8px 12px;border-radius:12px 12px 3px 12px;margin-left:15%}
+.msg{margin:0 0 14px;overflow-wrap:anywhere}.msg h3{font-size:16px;margin:0 0 3px}.ip{background:var(--fls);border-radius:10px;padding:10px 12px}.ip h3{color:var(--fl)}
 .msg p{margin:0 0 9px}.msg ul{margin:0 0 9px;padding-left:20px}.bek{color:var(--mut)}.hata{color:var(--bad)}
 .yaz{display:flex;gap:8px;align-items:flex-end}.yaz textarea{flex:1;min-height:48px;max-height:160px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--sf2);font-size:16px}
 .oy{margin:0 0 12px}.oy [aria-pressed=true]{background:var(--ink);color:var(--sf)}
 .not{font-size:13px;color:var(--mut);margin:14px 0 0}
 </style>
-<aside class="card yard"><h2>Yardımcı</h2><p class="alt" id="alt"></p><div id="hiz" class="row" style="margin:0 0 12px"></div><div id="akis" aria-live="polite"></div>
+<aside class="card yard"><h2>Yardımcı</h2><p class="alt" id="alt"></p><div id="akis" aria-live="polite"></div>
+<div id="hizb" hidden><p class="alt" style="margin:0 0 6px">Başka bir şıkka bak:</p><div id="hiz" class="row" style="margin:0 0 14px"></div></div>
 <div class="row oy" id="oy" hidden><button class="b" data-oy="oturdu">Oturdu</button><button class="b" data-oy="oturmadi">Oturmadı</button></div>
-<form class="yaz" id="form" hidden><textarea id="mesaj" rows="1" placeholder="Şurasını anlamadım…" aria-label="Yardımcıya yaz"></textarea><button class="b p" id="gonder">Sor</button></form>
-<p class="not">Yanıtlar senin Claude kullanımından düşer ve yanlış olabilir, slayta bak. Cevapların, işaretlerin ve bu konuşmalar bu sayfada saklanır; Claude yardımcıyı geliştirirken okur.</p></aside></main>
+<form class="yaz" id="form" hidden><textarea id="mesaj" rows="2" placeholder="Neresi oturmadı?" aria-label="Neresi oturmadı"></textarea><button class="b p">Bırak</button></form><p class="alt" id="yazildi" hidden>Notun kaydedildi. Claude anlatımı buna göre düzeltecek.</p>
+<p class="not">Anlatımlar önceden yazıldı: anında açılır, Claude hakkından düşmez. Cevapların, işaretlerin ve notların bu sayfada saklanır, Claude geliştirirken okur.</p></aside></main>
 <script src="yardimci.js"></script></body></html>
