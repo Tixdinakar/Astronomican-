@@ -1,18 +1,20 @@
 // SAYFADA YÜKLÜ DEĞİL. Serbest soru katmanı: sanal sunucudaki ya da cihazdaki model bağlanınca yardimci.js'e takılacak.
 // 0.1'de Claude (sample) ile denendi; çağrı kısmı değişecek, talimat ve kaynak bulma kalacak.
 // Eklenecek: talimatın kaynak bölümüne hazir.json'daki ilgili parçalar (küçük model oradan konuşsun).
+// 0.3'ten beri: arama ve talimat için slayt metni x.m (kaynakçasız), x.t ham metin (imza için). dayanak() cekirdek.js'te (YRD.dayanak).
+// Şıkları modele harfle ver ama yanıtını saklama ya da Tekrar'da gösterme: orada harfler değişir.
 /* ---------- kaynak bulma ---------- */
 const DUR = new Set("aşağıdakilerden hangisi hangisidir değildir doğrudur yanlıştır aşağıdaki ile için olan olarak bir bunu neden nasıl fark farkı farklı anlamadım anlat açıkla arasındaki arasında nedir bana ama çok daha gibi kadar göre ise iki".split(" "));
 const kok = s => duz(s).toLocaleLowerCase("tr").split(/[^a-zçğıöşü0-9₀-₉]+/).filter(w => w.length > 2 && !DUR.has(w)).map(w => w.slice(0, 6));
 let DF = null, TK = null;
 function benzer(metin, n, haric) {
-  if (!DF) { TK = S.map(x => new Set(kok(x.t))); DF = {}; TK.forEach(t => t.forEach(w => DF[w] = (DF[w] || 0) + 1)); }
+  if (!DF) { TK = S.map(x => new Set(kok(x.m))); DF = {}; TK.forEach(t => t.forEach(w => DF[w] = (DF[w] || 0) + 1)); }
   const w = [...new Set(kok(metin))].filter(x => DF[x] && DF[x] < S.length * .3);
   return S.map((x, i) => ({ p: x.p, s: w.reduce((a, k) => a + (TK[i].has(k) ? Math.log(S.length / DF[k]) : 0), 0) }))
     .filter(x => x.s > 2 && !haric.includes(x.p)).sort((a, b) => b.s - a.s).slice(0, n).map(x => x.p);
 }
 const sayfalar = q => (String(q.s).split("slayt")[1] || "").match(/\d+/g)?.map(Number).filter(p => S[p - 1]) || [];
-const slaytYaz = p => { const x = S[p - 1]; return `[s. ${p}] ${x.t}` + x.hv.map(h => `\n  Hocanın derste söylediği${h.q ? " (soru olarak gelir dedi)" : ""}: ${h.n}`).join(""); };
+const slaytYaz = p => { const x = S[p - 1]; return `[s. ${p}] ${x.m}` + x.hv.map(h => `\n  Hocanın derste söylediği${h.q ? " (soru olarak gelir dedi)" : ""}: ${h.n}`).join(""); };
 
 /* ---------- talimatlar ---------- */
 const KURAL = `Sen bir tıp fakültesi 1. sınıf öğrencisinin yanında duran çalışma yardımcısısın. Ders: Biyokimya, "Enzimlere Giriş". Öğrenci bir yerde takıldı; işin o takılmayı çözmek.

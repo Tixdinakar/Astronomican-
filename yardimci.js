@@ -1,6 +1,7 @@
-// Çalışma yardımcısı, deneme 0.2: hazır akıl. Anlatımlar hazir.json'da; işaretlere göre anında açılır, yapay zekâ çağrısı yok.
+// Çalışma yardımcısı, deneme sayfası 0.3: hazır akıl. Anlatımlar hazir.json'da; işaretlere göre anında açılır, yapay zekâ çağrısı yok.
+// Anlatımı cekirdek.js (YRD) kurar; bu dosya yalnız deneme sayfasının ekranı ve kaydı.
 {
-const SURUM = "0.2";
+const SURUM = "0.3";
 const $ = id => document.getElementById(id), HARF = "ABCDE";
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const duz = h => new DOMParser().parseFromString(String(h || "").replace(/<br\s*\/?>/g, " "), "text/html").body.textContent.trim();
@@ -28,21 +29,10 @@ function yazSoru(q) {
 }
 function yazOturum(k) {
   const o = O[k]; if (!o) return;
-  yaz(o.kid, { tur: k[0] === "q" ? "aciklama" : "slayt", ref: k.slice(2), acilan: k[0] === "q" ? parcalar(Q.find(q => q.id === k.slice(2))) : [], oy: o.oy, not: o.not.slice(0, 2000) });
+  yaz(o.kid, { tur: k[0] === "q" ? "aciklama" : "slayt", ref: k.slice(2), acilan: k[0] === "q" ? (q => YRD.parcalar(q, cevap(q), o.ac))(Q.find(q => q.id === k.slice(2))) : [], oy: o.oy, not: o.not.slice(0, 2000) });
 }
 
 const sayfalar = q => (String(q.s).split("slayt")[1] || "").match(/\d+/g)?.map(Number).filter(p => S[p - 1]) || [];
-function dayanak(p) {
-  const L = [];
-  for (const d of [0, -1, 1, -2, 2]) {
-    const x = S[p + d - 1]; if (!x) continue;
-    const yer = d ? ` (yakındaki slayt ${x.p})` : "";
-    x.hv.forEach(h => L.push({ c: "h", d, t: (h.q ? "Hoca derste soru olarak geleceğini söyledi" : "Hoca derste vurguladı") + yer + ": " + h.n }));
-    x.cx.forEach(c => L.push({ c: "c", d, t: "Çıkmışta soruldu" + yer + ": " + duz(c) }));
-  }
-  return L;
-}
-
 /* ---------- slayt görselleri: 20'şerli paketler, istendikçe iner ---------- */
 const PK = {}, BL = {};
 function gorsel(p) {
@@ -52,52 +42,26 @@ function gorsel(p) {
   return PK[n].then(o => { if (!o[p]) return null; const b = atob(o[p]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); const blob = new Blob([u], { type: "image/webp" }); return BL[p] = { blob, url: URL.createObjectURL(blob) }; });
 }
 
-/* ---------- yardımcı paneli ---------- */
-function bicim(t) {
-  const ic = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\[s\.?\s*([\d,\s–-]+)\]/g, (m, n) => (n.match(/\d+/g) || []).filter(p => S[p - 1]).map(p => `<button type="button" class="sl" data-sl="${+p}">s. ${+p}</button>`).join(" ") || m);
-  let h = "", ul = false;
-  for (const s of t.split("\n")) {
-    const m = s.match(/^\s*[-•]\s+(.*)/);
-    if (m) { if (!ul) h += "<ul>"; ul = true; h += "<li>" + ic(m[1]) + "</li>"; continue; }
-    if (ul) { h += "</ul>"; ul = false; }
-    if (s.trim()) h += "<p>" + ic(s) + "</p>";
-  }
-  return h + (ul ? "</ul>" : "");
-}
-
-/* ---------- hangi parçalar açılır: işaretlerden ---------- */
-// "d" doğru şık, "a" baştan mantık, "A".."E" yanlış şıklar
-function parcalar(q) {
-  const r = cevap(q), o = oturum("q:" + q.id), L = [];
-  if (r.om[q.a]) L.push("d");
-  if (r.sec === null) L.push("a"); else if (r.sec !== q.a) L.push(HARF[r.sec]);
-  q.o.forEach((_, i) => { if (r.om[i] === "u" && i !== q.a) L.push(HARF[i]); });
-  return [...new Set([...L, ...o.ac])];
-}
-function baslik(q, p) {
-  const r = cevap(q);
-  if (p === "a") return "Mantığı";
-  if (p === "d") return r.om[q.a] === "x" ? `${HARF[q.a]} doğruydu, elemiştin` : r.om[q.a] === "u" ? `${HARF[q.a]} doğru, emin değildin` : `Neden ${HARF[q.a]}?`;
-  const i = HARF.indexOf(p);
-  return `Neden ${p} değil?` + (r.sec === i ? " Seçmiştin" : r.om[i] === "u" ? " Emin değildin" : "");
-}
+/* ---------- yardımcı paneli (anlatımı çekirdek kurar) ---------- */
+const bag = { s: p => S[p - 1] ? `<button type="button" class="sl" data-sl="${p}">s. ${p}</button>` : "", a: null };   // 3D atlas bu sayfada yok: yalnız adı yazılır
+const harf = i => HARF[i];
+const SL = p => S[p - 1] || null;
 function panel() {
   const k = anahtar(), o = oturum(k), q = Q[cur], once = bak === "S" && !cevap(q).bitti;
-  let h = "", hz = "", alt = "";
+  let h = "", hz = "", alt = "", yok = false;
   if (once) alt = "Cevapla, takıldığın şıklar burada açılsın.";
   else if (bak === "S") {
-    const z = H.sorular[q.id], P = parcalar(q);
-    alt = P.length > o.ac.length ? "İşaretlerine göre açıldı." : "Temiz çözmüşsün. İstersen bir şıkka bak.";
-    h = P.map(p => `<section class="msg"><h3>${esc(baslik(q, p))}</h3>${bicim(p === "a" ? z.a : p === "d" ? z.d : z.s[p])}</section>`).join("") + `<section class="msg ip"><h3>Bir dahakine</h3>${bicim(z.i)}</section>`;
-    hz = [["a", "Baştan anlat"], ...q.o.map((_, i) => [i === q.a ? "d" : HARF[i], HARF[i]])].filter(([p]) => !P.includes(p)).map(([p, ad]) => `<button type="button" class="b" data-ac="${p}">${ad}</button>`).join("");
+    const y = YRD.soru(q, cevap(q), H.sorular[q.id], o.ac, harf, bag); yok = !!y.yok;
+    alt = yok ? "" : y.ozet;
+    h = yok ? '<p class="bek">' + (y.eski ? "Bu soru değişmiş, anlatımı yenilenecek." : "Bu sorunun anlatımı henüz yazılmadı.") + "</p>" : y.h;
+    hz = yok ? "" : y.daha.map(([p, ad]) => `<button type="button" class="b" data-ac="${p}">${ad}</button>`).join("");
   } else {
-    const z = H.slaytlar[sl], D = dayanak(sl), bu = D.filter(x => !x.d);
+    const y = YRD.slayt(sl, S[sl - 1].t, H.slaytlar[sl], SL, bag); yok = y.yok;
     alt = "Slayt " + sl;
-    h = z ? `<section class="msg"><h3>Olay ne?</h3>${bicim(z.o)}</section><section class="msg"><h3>Neye dikkat?</h3>${bicim(z.d)}</section>` : '<p class="bek">Bu slaytın anlatımı henüz yazılmadı. Şimdilik hocanın vurguladığı ve çıkmışta sorulan slaytlar hazır.</p>';
-    h += `<section class="msg ip"><h3>Ne sorulur?</h3>` + (D.length ? `<ul>${(bu.length ? bu : D).map(x => `<li>${esc(x.t)}</li>`).join("")}</ul>` : "<p>Bu slayt ve çevresi için hoca vurgusu ya da çıkmış kaydı yok.</p>") + "</section>";
+    h = (yok ? '<p class="bek">Bu slaytın anlatımı henüz yazılmadı. Şimdilik hocanın vurguladığı ve çıkmışta sorulan slaytlar hazır.</p>' : "") + y.h;
   }
   $("alt").textContent = alt; $("hiz").innerHTML = hz; $("hizb").hidden = !hz; $("akis").innerHTML = h;
-  $("oy").hidden = $("form").hidden = once || (bak === "L" && !H.slaytlar[sl]);
+  $("oy").hidden = $("form").hidden = once || yok;
   $("oy").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.oy === o.oy));
   $("form").hidden = $("form").hidden || o.oy !== "oturmadi"; $("yazildi").hidden = !o.not || $("form").hidden;
 }
@@ -108,11 +72,11 @@ function dots() {
 }
 function soru() {
   const q = Q[cur], r = cevap(q);
-  $("soru").innerHTML = `<p class="konu">${esc(q.t)}${q.cx ? " · Çıkmış" : ""}</p><p class="kok">${q.q}</p>` + q.o.map((o, i) => {
+  $("soru").innerHTML = `<p class="konu">${esc(q.t)}${q.cx ? " · Çıkmış" : ""}</p>${q.p ? `<div class="par">${q.p}</div>` : ""}<p class="kok">${q.q}</p>${q.l ? `<ol class="onc">${q.l.map(x => `<li>${x}</li>`).join("")}</ol>` : ""}${q.q2 ? `<p class="kok">${q.q2}</p>` : ""}` + q.o.map((o, i) => {
     const m = r.om[i];
     if (r.bitti) return `<div class="opt son ${i === q.a ? "dogru" : i === r.sec ? "yanlis" : ""} ${m === "x" ? "x" : ""}"><span class="sec"><b>${HARF[i]}</b><span>${o}</span></span><span class="etk">${m === "u" ? "? emin değildin" : m === "x" ? "✕ elemiştin" : i === r.sec ? "seçtin" : ""}</span></div>`;
     return `<div class="opt ${m || ""} ${r.sec === i ? "sel" : ""}"><button type="button" class="sec" data-o="${i}" aria-pressed="${r.sec === i}"><b>${HARF[i]}</b><span>${o}</span></button><button type="button" class="t" data-m="u" data-i="${i}" aria-pressed="${m === "u"}" aria-label="${HARF[i]} şıkkından emin değilim">?</button><button type="button" class="t" data-m="x" data-i="${i}" aria-pressed="${m === "x"}" aria-label="${HARF[i]} şıkkını ele">✕</button></div>`;
-  }).join("") + (r.bitti ? `<div class="acik"><h2>${r.sec === null ? "Bilmiyorum dedin." : r.sec === q.a ? "Doğru." : "Yanlış."} Doğru cevap ${HARF[q.a]}.</h2><div>${q.e}</div><div class="row">${sayfalar(q).map(p => `<button type="button" class="sl" data-sl="${p}">s. ${p}</button>`).join("")}</div></div>
+  }).join("") + (r.bitti ? `<div class="acik"><h2>${r.sec === null ? "Bilmiyorum dedin." : r.sec === q.a ? "Doğru." : "Yanlış."} Doğru cevap ${HARF[q.a]}.</h2><div>${YRD.aciklama(q.e, r.sec, r.sec === q.a)}</div><div class="row">${sayfalar(q).map(p => `<button type="button" class="sl" data-sl="${p}">s. ${p}</button>`).join("")}</div></div>
     <div class="row"><button type="button" class="b" data-is="tekrar">Yeniden çöz</button><span class="sp"></span>${cur < Q.length - 1 ? '<button type="button" class="b p" data-is="ileri">Sonraki soru</button>' : ""}</div>`
     : `<div class="row"><button type="button" class="b" data-is="bilmem">Bilmiyorum</button><span class="sp"></span><button type="button" class="b p" data-is="cevapla" ${r.sec === null ? "disabled" : ""}>Cevapla</button></div>`);
   dots(); panel();
@@ -155,6 +119,7 @@ setInterval(() => { if (Q.length && bak === "S" && !document.hidden) { const r =
 const basla = async s => {
   try {
     const [v, h] = await Promise.all(["veri.json", "hazir.json"].map(f => fetch(f).then(r => r.json()))); Q = v.sorular; S = v.slaytlar; H = h;
+    { const c = document.createElement("style"); c.textContent = ":root{--surface:var(--sf);--muted:var(--mut)}" + v.coz; document.head.append(c); }   // MedLock'un adımlı çözüm biçimi
     if (s?.bak) { cur = Math.min(Q.length - 1, s.cur | 0); sl = s.sl || 1; Object.assign(O, s.O || {}); gec(s.bak); $("mesaj").value = s.m || ""; } else { const i = Q.findIndex(q => !R[q.id]?.bitti); cur = Math.max(0, i); gec("S"); }
   } catch (e) { $("soru").innerHTML = '<p class="hata">Sorular yüklenemedi. Sayfayı yenile.</p>'; }
 };
