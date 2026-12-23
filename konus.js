@@ -27,11 +27,14 @@ const YRK = (() => {
   }
   const iste = (u, o) => fetch(u, o).catch(e => { throw e.name === "AbortError" ? new Hata("iptal") : new Hata("ag", e.message); });
 
-  /* hangi modeller: hesabın gördüğü listeden; ad yazılı değil, yeni sürüm çıkınca kendiliğinden ona geçer. İyi olan önde, günlük hakkı bol olan yedekte */
+  /* hangi modeller: hesabın gördüğü listeden, iyiden bol olana. Aralık 2026: Google'ın hızlı modeli Helium (18 Ara), önceki Hydrogen, onlardan önce 3.8 ve 3.6 Flash;
+     hepsi ücretsiz katmanda günde 20'şer istek, Flash-Lite 500. Biri dolunca sıradakine geçilir. Argon, Carbon, Neon ve Pro ücretli: adları hiç denenmez */
   function sirala(L) {
+    const Z = L.map(ad => { const m = /^gemini(?:-(\d+(?:\.\d+)?))?-(helium|hydrogen)$/.exec(ad); return m && { ad, v: +m[1] || 0, h: m[2] === "helium" ? 1 : 0 }; }).filter(Boolean).sort((a, b) => b.h - a.h || b.v - a.v).map(a => a.ad);
     const A = L.map(ad => { const m = /^gemini-(\d+(?:\.\d+)?)-flash(-lite)?(-preview[\w-]*)?$/.exec(ad); return m && { ad, v: +m[1], l: !!m[2], o: !!m[3] }; }).filter(Boolean).sort((a, b) => a.o - b.o || b.v - a.v);
     const G = L.filter(a => /^gemma-\d+.*-it$/.test(a)).sort((a, b) => parseFloat(b.slice(6)) - parseFloat(a.slice(6)) || (parseInt(b.replace(/^gemma-[\d.]+n?-e?/, ""), 10) || 0) - (parseInt(a.replace(/^gemma-[\d.]+n?-e?/, ""), 10) || 0));
-    return [...A.filter(a => !a.l).slice(0, 3), ...A.filter(a => a.l).slice(0, 2)].map(a => a.ad).concat(G.slice(0, 1));
+    const Y = Z.length || A.length ? [] : L.filter(a => /^gemini-/.test(a) && !/tts|image|audio|live|embed|robot|computer|research|native|pro\b|argon|carbon|neon/i.test(a)).slice(0, 3);      // adlandırma yine değişirse
+    return [...Z, ...A.filter(a => !a.l).slice(0, 2).map(a => a.ad), ...A.filter(a => a.l).slice(0, 2).map(a => a.ad), ...Y, ...G.slice(0, 1)];
   }
   function siralaQ(L) {
     const p = a => (/gpt-oss-120b/.test(a) ? 5 : /qwen/i.test(a) ? 4 : /llama-4/.test(a) ? 3 : /70b/.test(a) ? 2 : /gpt-oss|llama|kimi|gemma/i.test(a) ? 1 : 0);
