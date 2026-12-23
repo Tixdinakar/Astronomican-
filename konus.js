@@ -131,7 +131,7 @@ ANLATIM
 - Hesap ya da oran varsa işlemi paragrafın içine yazma: her adım ayrı satırda, "- " ile; kolay sayılar seç, sonucu **kalın** yaz.
 - Örnek kaynaktan değilse "benim örneğim" de. Öğrencinin aklından geçeni bilemezsin; işaretlerinden çıkardığını "büyük ihtimalle" diye söyle.
 - En çok 150 sözcük; kısa soruya kısa yanıt. Kısa paragraflar; gerekirse en çok 4 madde ("- " ile). Önemli terimi **kalın** yaz. Başlık, tablo, LaTeX, emoji yok. Kimyasal ve matematik gösterimi düz yaz: Km, Vmax, ΔG°', NAD⁺, 10⁻³.`, KURAL = GIRIS + KAYNAK + ANLATIM;
-  const yer = K => "DERS: " + K.ders + "\nBELGE: " + K.deste + (K.anatomi ? '\nLatince bir yapı adı geçince, ilk geçtiği yerde [atlas: Fossa infraspinata] biçiminde de yazabilirsin; 3D modelde o yer açılır.' : "");
+  const yer = K => "DERS: " + K.ders + "\nBELGE: " + K.deste + (K.birim === "slayt" ? "" : '\nBu belge bir not ya da özet. Metnin içindeki yuvarlak ayraçlı (s. 19) gibi numaralar slayt destesinin numarasıdır, bu belgenin değil. Köşeli ayraçla yalnız bu belgenin sayfasını göster: [s. 3]. Slaydı anman gerekirse düz yaz: slayt 19.') + (K.anatomi ? '\nLatince bir yapı adı geçince, ilk geçtiği yerde [atlas: Fossa infraspinata] biçiminde de yazabilirsin; 3D modelde o yer açılır.' : "");
 
   /* slayt ya da not sayfası. o: { p, secim, D: dayanak satırları } */
   function sayfaMetni(K, o) {
