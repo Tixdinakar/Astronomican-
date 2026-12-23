@@ -1,7 +1,7 @@
-// Çalışma yardımcısı, deneme sayfası 0.3: hazır akıl. Anlatımlar hazir.json'da; işaretlere göre anında açılır, yapay zekâ çağrısı yok.
+// Çalışma yardımcısı, deneme sayfası 0.3.1: hazır akıl. Anlatımlar hazir.json'da; işaretlere göre anında açılır, yapay zekâ çağrısı yok.
 // Anlatımı cekirdek.js (YRD) kurar; bu dosya yalnız deneme sayfasının ekranı ve kaydı.
 {
-const SURUM = "0.3";
+const SURUM = "0.3.1";
 const $ = id => document.getElementById(id), HARF = "ABCDE";
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const duz = h => new DOMParser().parseFromString(String(h || "").replace(/<br\s*\/?>/g, " "), "text/html").body.textContent.trim();
