@@ -35,7 +35,7 @@ HARF = re.compile(r"(?<![\w'’”\"(/+])[A-E](?=['’](?:y?[ıiuü]|n[ıiuü]n|
 def denetle(V, H, medlock):
     it, S, Q = kaynak(V, H); L = []
     adres = {}
-    try: sys.path.insert(0, medlock + "/tools"); from atlas_adlar import ADLAR as adres
+    try: sys.path.insert(0, medlock + "/tools"); from atlas_adlar import ADLAR as adres, duz
     except ImportError: pass
     for i, z in H["sorular"].items():
         q = Q.get(i)
@@ -57,7 +57,7 @@ def denetle(V, H, medlock):
             for n in re.findall(r"\d+", m[1]):
                 if not 1 <= int(n) <= len(S): L.append(f"{i}: slayt {n} yok")
         for m in re.finditer(r"\[atlas:\s*([^\]]+)\]", t):
-            if adres and m[1].strip().lower() not in adres: L.append(f"{i}: atlasta '{m[1]}' yok")
+            if adres and duz(m[1]) not in adres: L.append(f"{i}: atlasta '{m[1]}' yok")
     return L
 
 
