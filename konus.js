@@ -57,7 +57,17 @@ const YRK = (() => {
     }
   }
   const SADEIST = new Set();                                                                       // düşünme ayarını kabul etmeyen modeller
-  async function bir(m, o) {
+  const ILK = 25e3, ARA = 15e3, TOPLAM = 8e4;                                                      // ilk yazıya, iki parça arasına ve bütün modellere tanınan süre
+  async function bir(m, o0) {                                                                      // asılı kalan model beklenmez, sıradakine geçilir
+    const ctl = new AbortController(), dur = () => ctl.abort(); let doldu = "", sz, asama = "bağlantı";
+    const kur = (ms, ad) => { clearTimeout(sz); sz = setTimeout(() => { doldu = ad; ctl.abort(); }, ms); };
+    if (o0.sinyal) { if (o0.sinyal.aborted) dur(); else o0.sinyal.addEventListener("abort", dur); }
+    kur(ILK, "ilk");
+    try { return await birIste(m, Object.assign({}, o0, { sinyal: ctl.signal, geldi: () => { asama = "yanıt başladı, yazı yok"; }, parca: t => { asama = "yazarken"; kur(ARA, "ara"); if (o0.parca) o0.parca(t); } })); }
+    catch (e) { if (doldu) throw new Hata("mesgul", m + ": süre doldu (" + asama + ")", 3e5); throw e; }
+    finally { clearTimeout(sz); if (o0.sinyal) o0.sinyal.removeEventListener("abort", dur); }
+  }
+  async function birIste(m, o) {
     const g = saglayici(o.k) === "google", goz = gorur(m); let r;
     for (;;) {
       const ek = !SADEIST.has(m), B = g ? {
@@ -69,7 +79,7 @@ const YRK = (() => {
         messages: [{ role: "system", content: o.sistem }, ...o.tur.map(x => ({ role: x.r === "yrd" ? "assistant" : "user", content: goz && x.g && x.g.length ? [{ type: "text", text: x.t }, ...x.g.map(y => ({ type: "image_url", image_url: { url: "data:" + y.mime + ";base64," + y.b64 } }))] : x.t }))],
       }, ek && /gpt-oss/.test(m) ? { reasoning_effort: "low" } : ek && /qwen/i.test(m) ? { reasoning_format: "hidden" } : {});
       r = await iste(g ? GU + "models/" + m + ":streamGenerateContent?alt=sse" : QU + "chat/completions", { method: "POST", signal: o.sinyal, headers: Object.assign({ "Content-Type": "application/json" }, bas(o.k)), body: JSON.stringify(B) });
-      if (r.ok) break;
+      if (r.ok) { if (o.geldi) o.geldi(); break; }
       const h = await hata(r); if (h.kod === "istek" && ek) { SADEIST.add(m); continue; } throw h;
     }
     let t = "", bit = "";
@@ -87,7 +97,10 @@ const YRK = (() => {
   /* o: { k: anahtar, M: modeller, sistem, tur: [{r: "sen"|"yrd", t, g: [{mime, b64}]}], sinyal, parca(t), dol: {model: ne zamana dek}, dolYaz(model, zaman) } */
   async function akit(o) {
     let son = null; const dol = Object.assign({}, o.dol), M = o.M.filter(m => !(dol[m] > Date.now()));
+    const t0 = Date.now();
     for (const m of M) {
+      if (son && Date.now() - t0 > TOPLAM) break;
+      if (o.durum) o.durum(m);
       try { return Object.assign(await bir(m, o), { model: m }); }
       catch (e) { if (!(e instanceof Hata) || !["kota", "yok", "mesgul"].includes(e.kod)) throw e; son = e; dol[m] = Date.now() + (e.ms || 6e4); if (o.dolYaz) o.dolYaz(m, dol[m]); }
     }
