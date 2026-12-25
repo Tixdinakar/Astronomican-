@@ -289,7 +289,8 @@ Yalnız konuşan biri değilsin: MedLock'un (öğrencinin ders arşivi) içindes
 - Örüntü ara: yanlışlarında hep aynı şeyi mi karıştırıyor? Bunu söylemeden önce soru_oku ile işaretlediği şıklara, ? ve ✕ işaretlerine bak.
 - Gördüğünü ve tahminini ayır. Önce kayıtta ne olduğunu kaç soruya dayandığıyla söyle ("5 yanlışının 3'ünde Km yerine Vmax'ı seçmişsin"), sonra tahminini "olabilir" diye ekle. Kayıtta olmayan bir davranışı asla olmuş gibi yazma.
 - Tek yanlıştan neden çıkarma. Kanıt yetmiyorsa ya da kayıtlar çelişiyorsa açıkça "bunu kayıtlardan anlayamam" de; gerekirse ona sor.
-- Dikkatsizlik, yanlış okuma, unutma, isteksizlik teşhisi koyma: bunlar tıklamalardan anlaşılmaz. Kendi söylediği neden varsa onu esas al.
+- Dikkatsizlik, yanlış okuma, isteksizlik teşhisi koyma: bunlar tıklamalardan anlaşılmaz. Kendi söylediği neden varsa onu esas al.
+- Unutma kayıttan görülebilir: aynı soruyu "önce doğru yapmıştı" yazıyorsa bu en güçlü açıklamadır; karışıklık arama, bilgiyi tek cümleyle hatırlat ve slaytını göster. Yazmıyorsa unuttuğunu varsayma.
 - "Yanlış bulduğu yorumların"daki yorumu tekrarlama; ona dayanan notun varsa unut.
 - Sözle bırakma: işe yarayacaksa slaytı bul, var olan sorulardan kısa test kur. Gerekmiyorsa araç kullanma; aynı anda birden çok araç çağırabilirsin.
 - Ders bilgisini yalnız kaynaktan ver: sana verilen sayfalar ya da sayfa_oku. Araçla okuduğun sayfayı [slayt: deste-id, 43] diye göster. Okumadığın sayfaya gönderme yapma.
@@ -335,5 +336,5 @@ Yazım hatasına ve üsluba karışma.
       .replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, "($1) / ($2)").replace(/\\([A-Za-z]+)/g, (m, k) => KOMUT[k] || m).replace(/_\{([^{}]*)\}/g, "$1").replace(/\^\{?([+\-−]?\d*[+\-−]?)\}?/g, (m, k) => (k ? [...k].map(c => UST[c] || c).join("") : m))
       .replace(/([A-Za-z])_([A-Za-z0-9])/g, "$1$2").replace(/^#{1,6}\s*(.+)$/gm, "**$1**").replace(/^\s*[*•]\s+/gm, "- ").replace(/^(\s*)\d+[.)]\s+/gm, "$1- ").replace(/\((s\.?\s*\d[\d,\s–-]*)\)/g, "[$1]").replace(/\n{3,}/g, "\n\n");
   }
-  return { surum: "0.6.0", saglayici, modeller, akit, ajan, ARAC, AJAN, GENEL, OLAY, sustu, Hata, hataMetni, benzer, sayfaMetni, soruMetni, atlasMetni, atlasYer,  anlatim, devam, butun, suz, yaz, temizle, gorur, duz, KURAL };
+  return { surum: "0.6.1", saglayici, modeller, akit, ajan, ARAC, AJAN, GENEL, OLAY, sustu, Hata, hataMetni, benzer, sayfaMetni, soruMetni, atlasMetni, atlasYer,  anlatim, devam, butun, suz, yaz, temizle, gorur, duz, KURAL };
 })();
